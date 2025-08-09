@@ -1,0 +1,74 @@
+@model BabyMedicine.Models.TemperatureRecord
+
+@{
+    ViewData["Title"] = "Edit Temperature";
+    ViewData["SubTitle"] = "Modify a temperature record";
+}
+
+<div class="card border-warning">
+    <div class="card-header bg-warning bg-opacity-10 text-dark">
+        <h5 class="mb-0">Edit Temperature Record</h5>
+    </div>
+    <form asp-action="Edit">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="mb-3">
+                <label asp-for="Temperature" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Temperature" class="form-control" step="0.1" />
+                    <span class="input-group-text">?C</span>
+                </div>
+                <span asp-validation-for="Temperature" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="RecordedAt" class="form-label"></label>
+                <input asp-for="RecordedAt" class="form-control" type="datetime-local" value="@Model.RecordedAt.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="RecordedAt" class="text-danger"></span>
+                <div class="form-text">Format: dd/MM/yyyy HH:mm</div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+        </div>
+        
+        <div class="card-footer d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save me-1"></i> Update
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Format the datetime display
+            $("#RecordedAt").on("change", function() {
+                var date = new Date($(this).val());
+                if (!isNaN(date.getTime())) {
+                    // Format the date for display
+                    var day = ("0" + date.getDate()).slice(-2);
+                    var month = ("0" + (date.getMonth() + 1)).slice(-2);
+                    var year = date.getFullYear();
+                    var hours = ("0" + date.getHours()).slice(-2);
+                    var minutes = ("0" + date.getMinutes()).slice(-2);
+                    
+                    // Show formatted date in help text
+                    $(".form-text").text("Selected: " + day + "/" + month + "/" + year + " " + hours + ":" + minutes);
+                }
+            });
+            
+            // Trigger the change event to format initial date
+            $("#RecordedAt").trigger("change");
+        });
+    </script>
+}

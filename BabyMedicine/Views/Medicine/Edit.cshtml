@@ -1,0 +1,84 @@
+@model BabyMedicine.Models.MedicineRecord
+
+@{
+    ViewData["Title"] = "Edit Medicine";
+    ViewData["SubTitle"] = "Modify a medicine record";
+}
+
+<div class="card border-warning">
+    <div class="card-header bg-warning bg-opacity-10 text-dark">
+        <h5 class="mb-0">Edit Medicine Record</h5>
+    </div>
+    <form asp-action="Edit">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="mb-3">
+                <label asp-for="MedicineName" class="form-label"></label>
+                <input asp-for="MedicineName" class="form-control" />
+                <span asp-validation-for="MedicineName" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Dosage" class="form-label"></label>
+                <input asp-for="Dosage" class="form-control" />
+                <span asp-validation-for="Dosage" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="AdministeredAt" class="form-label"></label>
+                <input asp-for="AdministeredAt" class="form-control" type="datetime-local" value="@Model.AdministeredAt.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="AdministeredAt" class="text-danger"></span>
+                <div class="form-text">Format: dd/MM/yyyy HH:mm</div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="DurationHours" class="form-label"></label>
+                <input asp-for="DurationHours" class="form-control" min="0" max="24" />
+                <span asp-validation-for="DurationHours" class="text-danger"></span>
+                <div class="form-text">How many hours until the medicine's effect wears off</div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+        </div>
+        
+        <div class="card-footer d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save me-1"></i> Update
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Format the datetime display
+            $("#AdministeredAt").on("change", function() {
+                var date = new Date($(this).val());
+                if (!isNaN(date.getTime())) {
+                    // Format the date for display
+                    var day = ("0" + date.getDate()).slice(-2);
+                    var month = ("0" + (date.getMonth() + 1)).slice(-2);
+                    var year = date.getFullYear();
+                    var hours = ("0" + date.getHours()).slice(-2);
+                    var minutes = ("0" + date.getMinutes()).slice(-2);
+                    
+                    // Show formatted date in help text
+                    $(this).siblings(".form-text").text("Selected: " + day + "/" + month + "/" + year + " " + hours + ":" + minutes);
+                }
+            });
+            
+            // Trigger the change event to format initial date
+            $("#AdministeredAt").trigger("change");
+        });
+    </script>
+}
